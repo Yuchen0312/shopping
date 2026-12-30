@@ -195,12 +195,12 @@
     }
 
     async function analyzeWithAI() {
-      const apiKey = document.getElementById("apiKey").value.trim();
+      const apiKey = document.getElementById("apiKey")?.value.trim() || "";
       const model = document.getElementById("modelSelect").value;
       const statusBox = document.getElementById("aiStatus");
       const btn = document.getElementById("aiAnalyzeBtn");
 
-      if (!apiKey) { alert("請先在上方貼上你的 Gemini API Key！"); return; }
+
       if (!uploadedImage) { alert("請先上傳一張照片！"); return; }
 
       btn.disabled = true;
@@ -222,19 +222,16 @@
 }`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: uploadedImage.mimeType, data: uploadedImage.base64 } }
-              ]
-            }],
-            tools: [{ google_search: {} }]
-          })
-        });
+          const res = await fetch("/api/analyze", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    model,
+                    prompt,
+                    mimeType: uploadedImage.mimeType,
+                    base64: uploadedImage.base64
+                  })
+                });
 
         const data = await res.json();
         if (!res.ok) throw new Error(data?.error?.message || "API 呼叫失敗");
